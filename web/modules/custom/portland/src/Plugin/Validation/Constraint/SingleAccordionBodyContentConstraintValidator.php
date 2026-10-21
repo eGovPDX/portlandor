@@ -30,18 +30,15 @@ class SingleAccordionBodyContentConstraintValidator extends ConstraintValidator 
 
       $dom = HTMLDocument::createFromString($text, LIBXML_NOERROR);
       // check for more than one dl tag at the root level
-      if ($dom->body->getElementsByTagName('dl')->length > 1) {
+      if ($dom->querySelectorAll('body > dl')->length > 1) {
         $this->addViolation($delta, $constraint);
         return;
       }
 
       // check for any non-dl tags at the root level
-      foreach ($dom->body->childNodes as $child) {
-        /** @var \Dom\HTMLElement $child */
-        if ($child->tagName !== 'DL') {
-          $this->addViolation($delta, $constraint);
-          return;
-        }
+      if ($dom->querySelectorAll('body > :not(dl)')->length !== 0) {
+        $this->addViolation($delta, $constraint);
+        return;
       }
     }
   }
