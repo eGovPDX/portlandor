@@ -14,6 +14,12 @@ class EntityHooks {
       if (isset($fields['field_faq'])) {
         $fields['field_faq']->addConstraint('SingleAccordionBodyContent', []);
       }
+      if (isset($fields['field_key_points'])) {
+        $fields['field_key_points']->addConstraint('SingleUnorderedListBodyContent', []);
+      }
+      if (isset($fields['field_take_action'])) {
+        $fields['field_take_action']->addConstraint('SingleUnorderedListBodyContent', []);
+      }
     }
   }
 }
