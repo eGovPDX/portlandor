@@ -65,6 +65,21 @@ elements: |-
         '#primary_layer_type': asset
         '#primary_layer_behavior': selection
         '#feature_layer_visible_zoom': 11
+        '#place_name__readonly': true
+      nearby_fire_station:
+        '#type': hidden
+        '#title': 'Nearby fire station'
+      request_firestation_email:
+        '#type': webform_computed_twig
+        '#title': 'Fire station email'
+        '#mode': html
+        '#template': |-
+          {% if data.nearby_fire_station %}
+           station{{ data.nearby_fire_station }}@portlandoregon.gov
+          {% else %}
+            No nearby fire station found.
+          {% endif %}
+        '#ajax': true
       request_date:
         '#type': date
         '#title': 'Preferred date'
@@ -118,6 +133,10 @@ elements: |-
     request_closest_station:
       '#type': portland_address_verifier
       '#title': 'Find your closest station'
+      '#states':
+        visible:
+          ':input[name="request_visit_type"]':
+            value: ' I want a station to visit an event, community function, or K-12 school'
       '#secondary_queries':
         - api: 'https://www.portlandmaps.com/api/detail/'
           api_args:
@@ -129,20 +148,6 @@ elements: |-
             - path: 'public-safety.fire_nearest[0].station'
               field: nearby_fire_station
               parse: stringify
-    nearby_fire_station:
-      '#type': hidden
-      '#title': 'Nearby fire station'
-    request_firestation_email:
-      '#type': webform_computed_twig
-      '#title': 'Fire station email'
-      '#mode': html
-      '#template': |-
-        {% if data.nearby_fire_station %}
-         station{{ data.nearby_fire_station }}@portlandoregon.gov
-        {% else %}
-          No nearby fire station found.
-        {% endif %}
-      '#ajax': true
     section_contact:
       '#type': webform_section
       '#title': 'Your contact information'
@@ -177,10 +182,10 @@ elements: |-
       '#title': 'Submit button(s)'
       '#states':
         disabled:
-          - ':input[name="nearby_fire_station"]':
+          - ':input[name="request_location[place_name]"]':
               filled: true
           - or
-          - ':input[name="request_location[location_search]"]':
+          - ':input[name="nearby_fire_station"]':
               filled: true
   support_agent_use_only:
     '#type': portland_support_agent_widget
@@ -443,7 +448,10 @@ handlers:
     label: Email
     notes: ''
     status: true
-    conditions: {  }
+    conditions:
+      enabled:
+        ':input[name="request_visit_type"]':
+          value: ' I want a station to visit an event, community function, or K-12 school'
     weight: 0
     settings:
       states:
@@ -465,6 +473,47 @@ handlers:
       body: '<p>Thank you for submitting your request to Portland Fire &amp; Rescue.</p><p>A Tour Coordinator or Station Captain will contact you by phone and/or e-mail to confirm your request.</p><p>Please call us at <a href="tel:+1-503-823-3741">503-823-3741</a> with questions.</p><p><em><strong>This is an automated message, please do not reply.</strong></em></p>'
       excluded_elements:
         support_agent_use_only: support_agent_use_only
+      ignore_access: false
+      exclude_empty: true
+      exclude_empty_checkbox: false
+      exclude_attachments: false
+      html: true
+      attachments: false
+      twig: false
+      theme_name: ''
+      langcode: ''
+      parameters: {  }
+      debug: false
+  email_1:
+    id: email
+    handler_id: email_1
+    label: 'Fire station email'
+    notes: ''
+    status: true
+    conditions:
+      enabled:
+        ':input[name="request_visit_type"]':
+          value: ' I want a station to visit an event, community function, or K-12 school'
+    weight: 0
+    settings:
+      states:
+        - completed
+      to_mail: '[webform_submission:values:nearby_fire_station:raw]'
+      to_options: {  }
+      bcc_mail: ''
+      bcc_options: {  }
+      cc_mail: ''
+      cc_options: {  }
+      from_mail: _default
+      from_options: {  }
+      from_name: _default
+      reply_to: ''
+      return_path: ''
+      sender_mail: ''
+      sender_name: ''
+      subject: _default
+      body: _default
+      excluded_elements: {  }
       ignore_access: false
       exclude_empty: true
       exclude_empty_checkbox: false
