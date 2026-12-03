@@ -870,8 +870,8 @@ class ZendeskHandler extends WebformHandlerBase
             $file = File::load($fid);
 
             // Explicitly check that the Drupal file entity exists before processing the attachment.
-            // If the entity is missing, throw a catchable exception and log the FID rather than allowing an unhandled PHP error. 
-            // This prevents ticket creation and gracefully fails Webform validation with the existing user-friendly error message. 
+            // If the entity is missing, throw a catchable exception and log the FID rather than allowing an unhandled PHP error.
+            // This prevents ticket creation and gracefully fails Webform validation with the existing user-friendly error message.
             // Physical file availability is checked separately in pathForZendeskUpload().
             if (!$file) {
               throw new \RuntimeException("Zendesk attachment file entity missing: fid=$fid");
@@ -940,8 +940,8 @@ class ZendeskHandler extends WebformHandlerBase
     $fid = $file->id();
     $original_uri = $file->getFileUri();
 
-    // Check that the source file resolves to a valid, readable filesystem path before processing the attachment. 
-    // If unavailable, wait 250 milliseconds, clear filesystem caches, reload the file entity to account for 
+    // Check that the source file resolves to a valid, readable filesystem path before processing the attachment.
+    // If unavailable, wait 250 milliseconds, clear filesystem caches, reload the file entity to account for
     // potential URI changes, and retry once.
 
     for ($attempt = 1; $attempt <= 2; $attempt++) {
@@ -966,9 +966,9 @@ class ZendeskHandler extends WebformHandlerBase
       $real = $fs->realpath($uri) ?: '';
       $available = $real !== '' && is_file($real) && is_readable($real);
 
-      // Log detailed diagnostic information for both failed attempts to help distinguish transient filesystem issues 
-      // from file entity or URI changes. If recovery fails, throw an exception to prevent submission. If the available 
-      // file is outside the sid directory, use its resolved path directly without creating a temporary copy.
+      // Log detailed diagnostic information for both failed attempts to help distinguish transient filesystem issues
+      // from file entity or URI changes. If recovery fails, throw an exception to prevent submission. If the available
+      // file is outside the _sid_ directory, use its resolved path directly without creating a temporary copy.
 
       if (!$available) {
         if ($attempt === 1) {
@@ -1012,9 +1012,9 @@ class ZendeskHandler extends WebformHandlerBase
         throw new \RuntimeException('Could not prepare Zendesk temporary upload directory.');
       }
 
-      // Explicitly check whether temporary file creation succeeds before attempting to copy the attachment. 
-      // If tempnam() returns FALSE, throw an exception so the specific failure is logged and Webform validation 
-      // fails gracefully. Simplify destination URI construction now that temporary directory preparation and 
+      // Explicitly check whether temporary file creation succeeds before attempting to copy the attachment.
+      // If tempnam() returns FALSE, throw an exception so the specific failure is logged and Webform validation
+      // fails gracefully. Simplify destination URI construction now that temporary directory preparation and
       // file creation are checked explicitly.
       $dest = $fs->tempnam($fs->realpath($dir), 'zd-');
       if ($dest === FALSE) {
@@ -1023,7 +1023,7 @@ class ZendeskHandler extends WebformHandlerBase
 
       $dest_uri = $dir . '/' . basename($dest);
 
-      // Wrap the file copy operation in a try/catch block and verify that the resulting temporary file exists and is readable. 
+      // Wrap the file copy operation in a try/catch block and verify that the resulting temporary file exists and is readable.
       // If copying fails, remove any incomplete temporary file, log the failure, and retry once.
       try {
         $copied = $fs->copy($uri, $dest_uri, FileSystemInterface::EXISTS_REPLACE);
