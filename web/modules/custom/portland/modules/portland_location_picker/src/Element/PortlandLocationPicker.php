@@ -30,7 +30,13 @@ class PortlandLocationPicker extends WebformCompositeBase {
    * How to programmatically set field conditions: https://www.drupal.org/docs/drupal-apis/form-api/conditional-form-fields
    */
   public static function getCompositeElements(array $element) {
-    $element['location_search'] = [
+    // Return only the sub-elements, the way Webform's own composites do. This used to add them to $element and
+    // return the lot, so the list also carried the parent's own properties ('#type', '#title', ...). Webform 6.3.2
+    // walks the list when a link prefills the element and expects every entry to be an element, so any link with
+    // ?field[sub_element]=value ended in a TypeError (HTTP 500).
+    $elements = [];
+
+    $elements['location_search'] = [
       '#type' => 'textfield',
       '#title' => t('Location search'),
       '#id' => 'location_search',
@@ -38,13 +44,13 @@ class PortlandLocationPicker extends WebformCompositeBase {
       '#description' => t('Search for an address, cross streets, park, or community center. Or use the map to pick a location.'),
       '#description_display' => 'before',
     ];
-    $element['precision_text'] = [
+    $elements['precision_text'] = [
       '#type' => 'markup',
       '#title' => t('Precision guidance'),
       '#title_display' => 'invisible',
       '#markup' => '<div class="alert alert--info next-steps visually-hidden precision_text" aria-hidden="true" id="precision_text">' . t('<strong>IMPORTANT:</strong> To help us provide better service, please click, tap, or drag the marker to the precise location on the map.') . '</div>',
     ];
-    $element['location_map'] = [
+    $elements['location_map'] = [
       '#type' => 'markup',
       '#title' => t('Location map'),
       '#title_display' => 'invisible',
@@ -52,64 +58,64 @@ class PortlandLocationPicker extends WebformCompositeBase {
       '#description' => '',
       '#markup' => '<div id="location_map_container" class="location-map"></div><div class="loader-container" role="status" aria-live="polite"><div class="loader"></div></div>',
     ];
-    $element['suggestions_modal'] = [
+    $elements['suggestions_modal'] = [
       '#type' => 'markup',
       '#title' => t('Suggestions modal'),
       '#title_display' => 'invisible',
       '#markup' => '<div id="suggestions_modal" class="visually-hidden"></div>',
     ];
-    $element['status_modal'] = [
+    $elements['status_modal'] = [
       '#type' => 'markup',
       '#title' => t('Status modal'),
       '#title_display' => 'invisible',
       '#markup' => '<div id="status_modal" class="visually-hidden"></div>',
     ];
-    $element['location_address'] = [
+    $elements['location_address'] = [
       '#type' => 'hidden',
       '#title' => t('Location address'),
       '#attributes' => ['class' => ['location-picker-address'], 'autocomplete' => 'off', 'id' => 'location_address']
     ];
-    $element['location_types'] = [
+    $elements['location_types'] = [
       '#type' => 'hidden',
       '#title' => t('Location types'),
       '#attributes' => ['id' => 'location_types'],
     ];
-    $element['location_type_taxlot'] = [
+    $elements['location_type_taxlot'] = [
       '#type' => 'hidden',
       '#title' => 'Taxlot',
       '#attributes' => ['id' => 'location_type_taxlot'],
     ];
-    $element['location_taxlot_id'] = [
+    $elements['location_taxlot_id'] = [
       '#type' => 'hidden',
       '#title' => 'Taxlot ID',
       '#attributes' => ['id' => 'location_taxlot_id'],
     ];
-    $element['location_type_park'] = [
+    $elements['location_type_park'] = [
       '#type' => 'hidden',
       '#title' => 'Park',
       '#attributes' => ['id' => 'location_type_park'],
     ];
-    $element['location_type_waterbody'] = [
+    $elements['location_type_waterbody'] = [
       '#type' => 'hidden',
       '#title' => 'Waterbody',
       '#attributes' => ['id' => 'location_type_waterbody'],
     ];
-    $element['location_type_trail'] = [
+    $elements['location_type_trail'] = [
       '#type' => 'hidden',
       '#title' => 'Trail',
       '#attributes' => ['id' => 'location_type_trail'],
     ];
-    $element['location_type_stream'] = [
+    $elements['location_type_stream'] = [
       '#type' => 'hidden',
       '#title' => 'Stream',
       '#attributes' => ['id' => 'location_type_stream'],
     ];
-    $element['location_type_street'] = [
+    $elements['location_type_street'] = [
       '#type' => 'hidden',
       '#title' => 'Street',
       '#attributes' => ['id' => 'location_type_street'],
     ];
-    $element['location_type_row'] = [
+    $elements['location_type_row'] = [
       '#type' => 'hidden',
       '#title' => 'ROW',
       '#attributes' => ['id' => 'location_type_row'],
@@ -123,7 +129,7 @@ class PortlandLocationPicker extends WebformCompositeBase {
       $location_required_error = t("Please select an asset on the map that you'd like to report. You may need to zoom in to see asset markers, or there may not be any reportable assets within view.");
     }
 
-    $element['location_lat'] = [
+    $elements['location_lat'] = [
       '#type' => 'hidden',
       '#title' => t('Location'),
       '#title_display' => 'invisible',
@@ -133,25 +139,25 @@ class PortlandLocationPicker extends WebformCompositeBase {
     // we're using "lng" everywhere else since that's what Leaflet uses, but this field is already
     // referenced in too many config files from webform handlers, so this is the one place it will
     // remain "lon"...
-    $element['location_lon'] = [
+    $elements['location_lon'] = [
       '#type' => 'hidden',
       '#title' => t('Longitude'),
       '#title_display' => 'invisible',
       '#attributes' => ['class' => ['location-lng'], 'id' => 'location_lon'],
     ];
-    $element['location_x'] = [
+    $elements['location_x'] = [
       '#type' => 'hidden',
       '#title' => t('Web Mercator x coordinate'),
       '#title_display' => 'invisible',
       '#attributes' => ['class' => ['location-x'], 'id' => 'location_x'],
     ];
-    $element['location_y'] = [
+    $elements['location_y'] = [
       '#type' => 'hidden',
       '#title' => t('Web Mercator y coordinate'),
       '#title_display' => 'invisible',
       '#attributes' => ['class' => ['location-y'], 'id' => 'location_y'],
     ];
-    $element['place_name'] = [
+    $elements['place_name'] = [
       '#type' => 'textfield',
       '#id' => 'place_name',
       '#title' => t('Location name'),
@@ -159,7 +165,7 @@ class PortlandLocationPicker extends WebformCompositeBase {
       '#description' => t('If this location has a name, such as a business or public building, please enter it here.'),
       '#description_display' => 'before',
     ];
-    $element['location_details'] = [
+    $elements['location_details'] = [
       '#type' => 'textarea',
       '#id' => 'location_details',
       '#title' => t('Location details'),
@@ -170,32 +176,32 @@ class PortlandLocationPicker extends WebformCompositeBase {
       '#description' => t('Please provide any other details that might help us locate the site you are reporting.'),
       '#description_display' => 'before',
     ];
-    $element['location_attributes'] = [
+    $elements['location_attributes'] = [
       '#type' => 'hidden',
       '#title' => t('Location attributes'),
       '#attributes' => ['class' => ['location-attributes'], 'id' => 'location_attributes'],
     ];
-    $element['location_asset_id'] = [
+    $elements['location_asset_id'] = [
       '#type' => 'hidden',
       '#title' => t('Asset ID'),
       '#attributes' => ['class' => ['location-asset-id'], 'id' => 'location_asset_id'],
     ];
-    $element['location_region_id'] = [
+    $elements['location_region_id'] = [
       '#type' => 'hidden',
       '#title' => t('Region ID'),
       '#attributes' => ['class' => ['location-region-id'], 'id' => 'location_region_id'],
     ];
-    $element['location_municipality_name'] = [
+    $elements['location_municipality_name'] = [
       '#type' => 'hidden',
       '#title' => t('Municipality name'),
       '#attributes' => ['class' => ['location-municipality-name'], 'id' => 'location_municipality_name'],
     ];
-    $element['location_zipcode'] = [
+    $elements['location_zipcode'] = [
       '#type' => 'hidden',
       '#title' => t('Zipcode'),
       '#attributes' => [ 'id' => 'location_zipcode']
     ];
 
-    return $element;
+    return $elements;
   }
 }
