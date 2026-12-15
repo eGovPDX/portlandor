@@ -19,21 +19,124 @@ elements: |-
   page_company_job:
     '#type': webform_wizard_page
     '#title': 'Who is proposing the work'
+    file_franchisee:
+      '#type': radios
+      '#title': 'Are you a Franchisee or a ROW Code Licensee?'
+      '#options': yes_no
+      '#required': true
     file_company:
-      '#type': webform_select_other
+      '#type': select
       '#title': Company
       '#options':
-        'Astound Broadband': 'Astound Broadband'
-        Comcast: Comcast
-        'Crown Castle': 'Crown Castle'
-        MCI/Verizon: MCI/Verizon
-        'NW Natural': 'NW Natural'
-        'Pacific Power': 'Pacific Power'
-        PGE: PGE
+        'Portland General Electric Company': 'Portland General Electric Company'
+        'Quest Corporation': 'Quest Corporation'
+        'CenturyLink Communications, LLC': 'CenturyLink Communications, LLC'
+        'Ziply Fiber Northwest, LLC': 'Ziply Fiber Northwest, LLC'
+        'Crown Castle Fiber, LLC': 'Crown Castle Fiber, LLC'
+        'Cellco Partnership d/b/a/ Verizon Wireless': 'Cellco Partnership d/b/a/ Verizon Wireless'
+        'T-Mobile West, LLC': 'T-Mobile West, LLC'
+        'Astound Broadband, LLC': 'Astound Broadband, LLC'
+        'AT&T Enterprises, LLC': 'AT&T Enterprises, LLC'
+        'Ezee Fiber, LLC': 'Ezee Fiber, LLC'
+        'Forged Fiber 37, LLC': 'Forged Fiber 37, LLC'
+        'Lightspeed Networks, Inc': 'Lightspeed Networks, Inc'
+        'MCI Communications Services, LLC': 'MCI Communications Services, LLC'
+        'MCI Metro Access Transmisson Services, LLC': 'MCI Metro Access Transmisson Services, LLC'
+        'Tata Communications America, Inc.': 'Tata Communications America, Inc.'
+        'Teleport Communications America, LLC': 'Teleport Communications America, LLC'
+        'WCI Cable, Inc': 'WCI Cable, Inc'
+        'Zayo Group, LLC': 'Zayo Group, LLC'
+        'Olympic Pipe Line Company, LLC': 'Olympic Pipe Line Company, LLC'
+        'Centrio Energy Portland, LLC': 'Centrio Energy Portland, LLC'
+        Other...: Other...
       '#required': true
+      '#states':
+        visible:
+          ':input[name="file_franchisee"]':
+            value: 'Yes'
+    file_other_franchisee_or_licensee:
+      '#type': select
+      '#title': 'Other franchisee or licensee'
+      '#options':
+        'City of Portland, Oregon - BES': 'City of Portland, Oregon - BES'
+        'City of Portland, Oregon - WATER': 'City of Portland, Oregon - WATER'
+        'City of Portland, Oregon - BTS': 'City of Portland, Oregon - BTS'
+        'Lewis & Clark College': 'Lewis & Clark College'
+        'Portland State University': 'Portland State University'
+        'University of Oregon': 'University of Oregon'
+      '#states':
+        visible:
+          ':input[name="file_company"]':
+            value: Other...
+      '#required': true
+    alert_not_franchised_utlity:
+      '#type': portland_alert
+      '#states':
+        visible:
+          ':input[name="file_franchisee"]':
+            value: 'No'
+      '#alert_markup': '<h2>Notice</h2><p>If you are not a franchised utility, or Row Code Licensee you may participate as a secondary representative. However, a primary contact from the utility owner is required for utility coordination activities.</p>'
     file_job_number:
       '#type': textfield
       '#title': 'Job number'
+      '#states':
+        visible:
+          ':input[name="file_franchisee"]':
+            '!value': 'No'
+    file_project_type:
+      '#type': checkboxes
+      '#title': 'Project type'
+      '#description': '<p>Select all that apply.</p>'
+      '#description_display': before
+      '#options':
+        'Pavement cuts are anticipated': 'Pavement cuts are anticipated'
+        'Above-grade work': 'Above-grade work'
+        'Below-grade work': 'Below-grade work'
+        'Underground utility work': 'Underground utility work'
+        'Overhead utility work': 'Overhead utility work'
+        'Pavement restoration anticipated': 'Pavement restoration anticipated'
+        'Pole work': 'Pole work'
+        'Pole work including risers': 'Pole work including risers'
+        'Vault work': 'Vault work'
+        'Duct bank work': 'Duct bank work'
+        'Traffic impacts anticipated': 'Traffic impacts anticipated'
+        'Trenchless construction anticipated': 'Trenchless construction anticipated'
+      '#states':
+        visible:
+          ':input[name="file_franchisee"]':
+            '!value': 'No'
+    file_is_no_cut:
+      '#type': webform_computed_twig
+      '#title': 'No cut alert'
+      '#title_display': none
+      '#mode': html
+      '#template': |-
+        {%- set selected = data.file_project_type|default([]) -%}
+
+        {%- set excluded = [
+          'Pavement cuts are anticipated',
+          'Below-grade work',
+          'Underground utility work',
+          'Pavement restoration anticipated',
+          'Pole work including risers',
+          'Vault work',
+          'Duct bank work',
+          'Trenchless construction anticipated'
+        ] -%}
+
+        {%- set result = selected|length > 0 -%}
+
+        {%- for option in excluded -%}
+          {%- if option in selected -%}
+            {%- set result = false -%}
+          {%- endif -%}
+        {%- endfor -%}
+
+        {% if result == 'true' %}
+        <div class="alert alert--info next-steps webform-alert" role="status"><h2>Information</h2><p>You didn't select any work types with pavement cuts. This early notification process is targeting work involving pavement cuts needing coordination. Please double check your project type submittal. If your work requires coordination but does not have any pavement cuts in the scope, please explain below.</p></div>
+        {% endif %}
+      '#whitespace': spaceless
+      '#ajax': true
     file_project_description:
       '#type': textarea
       '#title': 'Project description'
@@ -41,21 +144,17 @@ elements: |-
       '#counter_type': character
       '#counter_minimum': 1
       '#counter_maximum': 150
-    file_project_type:
-      '#type': checkboxes
-      '#title': 'Project type'
-      '#description': '<p>Select all that apply.</p>'
-      '#description_display': before
-      '#options':
-        'Underground utility work': 'Underground utility work'
-        'Overhead utility work': 'Overhead utility work'
-        'Pavement cuts anticipated': 'Pavement cuts anticipated'
-        'Pavement restoration anticipated': 'Pavement restoration anticipated'
-        'Pole work': 'Pole work'
-        'Vault work': 'Vault work'
-        'Duct bank work': 'Duct bank work'
-        'Traffic impacts anticipated': 'Traffic impacts anticipated'
-        'Trenchless construction anticipated': 'Trenchless construction anticipated'
+      '#states':
+        visible:
+          ':input[name="file_franchisee"]':
+            '!value': 'No'
+    actions_01:
+      '#type': webform_actions
+      '#title': Submit
+      '#states':
+        visible:
+          ':input[name="file_franchisee"]':
+            '!value': 'No'
   page_project_details:
     '#type': webform_wizard_page
     '#title': 'Project details'
@@ -74,10 +173,12 @@ elements: |-
         '#type': date
         '#title': 'Planned construction start'
         '#required': true
+        '#date_date_min': today
       file_construction_end:
         '#type': date
         '#title': 'Planned construction end'
         '#required': true
+        '#date_date_min': today
       file_schedule_confidence:
         '#type': select
         '#title': 'Schedule confidence'
@@ -114,8 +215,8 @@ elements: |-
         '#type': radios
         '#title': 'Project size'
         '#options':
-          'SMALL, less than 50 sq ft': 'SMALL, less than 50 sq ft'
-          'LARGE, more than 50 sq ft': 'LARGE, more than 50 sq ft'
+          SMALL: SMALL
+          LARGE: LARGE
         '#required': true
       file_construction_location:
         '#type': portland_location_picker
@@ -123,8 +224,8 @@ elements: |-
         '#states':
           visible:
             ':input[name="file_project_size"]':
-              value: 'SMALL, less than 50 sq ft'
-        '#location_search__title': 'Project location (projects under 50 sq ft)'
+              value: SMALL
+        '#location_search__title': 'Project location'
         '#place_name__access': false
         '#location_details__title': 'Location description'
         '#location_details__description': |-
@@ -138,13 +239,13 @@ elements: |-
         '#required': true
       file_spatial_file_upload:
         '#type': webform_document_file
-        '#title': 'Spatial file upload (projects over 50 sq ft)'
+        '#title': 'Spatial file upload'
         '#description': '<ul class="mb-0"><li data-list-item-id="e24b2dd8583627d5d4e616ef6b28e1a32">Submit Shapefiles and CAD files as a single ZIP archive containing all required supporting files.</li><li data-list-item-id="e041e4ae649ccad4270b947a92d1fbb3e">Include coordinate system/projection information (such as a .prj file for Shapefiles).</li><li data-list-item-id="ea97b1ea2e247d6521cd2830c5ec8452c">Maximum upload size: 50 MB.</li><li data-list-item-id="ec5474a609cff35c78ef2447c9c2e9d99">Ensure the spatial data accurately represents the proposed project area.</li></ul>'
         '#description_display': before
         '#states':
           visible:
             ':input[name="file_project_size"]':
-              value: 'LARGE, more than 50 sq ft'
+              value: LARGE
         '#max_filesize': '50'
         '#file_extensions': 'zip kmz kml'
         '#sanitize': true
