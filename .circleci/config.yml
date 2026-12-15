@@ -412,6 +412,7 @@ basic_tests: &basic_tests
               echo 'export SUPERADMIN_LOGIN=$(terminus drush ${CIRCLE_PROJECT_REPONAME}.${SITE_NAME} -- uli --name superAdmin)' > $BASH_ENV && source $BASH_ENV
               npm run jest-test -- ${TESTFILE}
             elif [[ ${TESTFILE} == *"anonymous"* ]]; then
+              echo 'export NODE_OPTIONS="${NODE_OPTIONS} --experimental-vm-modules"' >> $BASH_ENV && source $BASH_ENV
               npm run single-test -- ${TESTFILE}
             fi
           done
@@ -557,17 +558,16 @@ jobs:
     <<: *clone_live_database
 
 orbs:
-# percy: percy/agent@0.1.2
-  slack: circleci/slack@4.4.2
+  # percy: percy/agent@0.1.2
+  # slack: circleci/slack@4.4.2
   jira: circleci/jira@2.2.0
 
 # Declare a workflow that runs all of our jobs in parallel.
 workflows:
-  version: 2
   deploy_and_test:
     when:
       not:
-        equal: [ scheduled_pipeline, << pipeline.trigger_source >> ]
+        equal: [ schedule, << pipeline.trigger.type >> ]
     jobs:
       - deploy
       - basic_tests:
@@ -589,7 +589,7 @@ workflows:
   update_database:
     when:
       and:
-        - equal: [ scheduled_pipeline, << pipeline.trigger_source >> ]
+        - equal: [ schedule, << pipeline.trigger.type >> ]
         - or:
           - equal: [ "Update Sandbox Database", << pipeline.schedule.name >> ]
           - equal: [ "Update Dev Database", << pipeline.schedule.name >> ]
