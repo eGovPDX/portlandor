@@ -39,7 +39,7 @@ class PortlandAddressVerifier extends WebformCompositeBase {
    * How to programmatically set field conditions: https://www.drupal.org/docs/drupal-apis/form-api/conditional-form-fields
    */
   public static function getCompositeElements(array $element) {
-
+    $elements = [];
     $state_codes = WebformOptions::load('state_codes')->getOptions();
     $autocomplete_mode = $element['#autocomplete_mode'] ?? 'address';
 
@@ -50,14 +50,14 @@ class PortlandAddressVerifier extends WebformCompositeBase {
     $parent_key = isset($element['#webform_key']) ? $element['#webform_key'] : 'address-verifier';
     $id_prefix = str_replace('_', '-', $parent_key) . '--';
 
-    $element['location_verification_status'] = [
+    $elements['location_verification_status'] = [
       '#type' => 'hidden',
       '#title' => t('Address Verification'),
       '#attributes' => [ 'id' => $id_prefix . 'location-verification-status' ],
       '#required_error' => 'The address is not verified.',
       '#element_validate' => [[static::class, 'validateVerificationStatusElement']],
     ];
-    $element['location_address'] = [
+    $elements['location_address'] = [
       '#type' => 'textfield',
       '#title' => t('Street Address'),
       '#id' => $id_prefix . 'location-address',
@@ -70,32 +70,32 @@ class PortlandAddressVerifier extends WebformCompositeBase {
       '#description_display' => 'before',
       '#required_error' => 'Please enter an address and verify it.',
     ];
-    $element['location_full_address'] = [
+    $elements['location_full_address'] = [
       '#type' => 'hidden',
       '#title' => t('Full Address'),
       '#attributes' => ['id' => $id_prefix . 'location-full-address']
     ];
-    $element['location_address_street_number'] = [
+    $elements['location_address_street_number'] = [
       '#type' => 'hidden',
       '#title' => t('Street Number'),
       '#attributes' => ['id' => $id_prefix . 'location-address-street-number']
     ];
-    $element['location_address_street_quadrant'] = [
+    $elements['location_address_street_quadrant'] = [
       '#type' => 'hidden',
       '#title' => t('Street Quadrant'),
       '#attributes' => ['id' => $id_prefix . 'location-address-street-quadrant']
     ];
-    $element['location_address_street_name'] = [
+    $elements['location_address_street_name'] = [
       '#type' => 'hidden',
       '#title' => t('Street Name'),
       '#attributes' => ['id' => $id_prefix . 'location-address-street-name']
     ];
-    $element['location_address_street_type'] = [
+    $elements['location_address_street_type'] = [
       '#type' => 'hidden',
       '#title' => t('Street Type'),
       '#attributes' => ['id' => $id_prefix . 'location-address-street-type']
     ];
-    $element['unit_number'] = [
+    $elements['unit_number'] = [
       '#type' => 'textfield',
       '#title' => t('Unit Number'),
       '#id' => $id_prefix . 'unit-number',
@@ -105,7 +105,7 @@ class PortlandAddressVerifier extends WebformCompositeBase {
         'class' => ['mb-0'],
       ],
     ];
-    $element['location_city'] = [
+    $elements['location_city'] = [
       '#type' => 'textfield',
       '#title' => t('City'),
       '#id' => $id_prefix . 'location-city',
@@ -115,7 +115,7 @@ class PortlandAddressVerifier extends WebformCompositeBase {
         'class' => ['webform-city', 'mb-0'],
       ],
     ];
-    $element['location_state'] = [
+    $elements['location_state'] = [
       '#type' => 'select',
       '#title' => t('State'),
       '#options' => $state_codes,
@@ -125,7 +125,7 @@ class PortlandAddressVerifier extends WebformCompositeBase {
       '#pre_render' => [[static::class, 'preRenderConditionalRequiredIndicator']],
       '#wrapper_attributes' => ['class' => ['webform-state', 'mb-0']],
     ];
-    $element['location_zip'] = [
+    $elements['location_zip'] = [
       '#type' => 'textfield',
       '#title' => t('ZIP Code'),
       '#id' => $id_prefix . 'location-zip',
@@ -133,76 +133,76 @@ class PortlandAddressVerifier extends WebformCompositeBase {
       '#pre_render' => [[static::class, 'preRenderConditionalRequiredIndicator']],
       '#wrapper_attributes' => ['class' => ['webform-zip', 'mb-0']],
     ];
-    $element['location_jurisdiction'] = [
+    $elements['location_jurisdiction'] = [
       '#type' => 'hidden',
       '#title' => t('Jurisdiction'),
       '#attributes' => [ 'id' => $id_prefix . 'location-jurisdiction' ],
     ];
-    $element['av_suggestions_modal'] = [
+    $elements['av_suggestions_modal'] = [
       '#type' => 'markup',
       '#title' => 'Suggestions',
       '#title_display' => 'invisible',
       '#markup' => '<div id="' . $id_prefix . 'av-suggestions-modal" class="visually-hidden"></div>',
     ];
-    $element['status_modal'] = [
+    $elements['status_modal'] = [
       '#type' => 'markup',
       '#title' => 'Status Indicator',
       '#title_display' => 'invisible',
       '#markup' => '<div id="' . $id_prefix . 'status-modal" class="visually-hidden"></div>',
     ];
-    $element['not_found_modal'] = [
+    $elements['not_found_modal'] = [
       '#type' => 'markup',
       '#title' => 'Address Not Found',
       '#title_display' => 'invisible',
       '#markup' => '<div id="' . $id_prefix . 'not-found-modal" class="visually-hidden"></div>',
     ];
-    $element['location_lat'] = [
+    $elements['location_lat'] = [
       '#type' => 'hidden',
       '#title' => t('Latitude'),
       '#attributes' => [ 'id' => $id_prefix . 'location-lat']
     ];
-    $element['location_lon'] = [
+    $elements['location_lon'] = [
       '#type' => 'hidden',
       '#title' => t('Longitude'),
       '#attributes' => [ 'id' => $id_prefix . 'location-lon']
     ];
-    $element['location_x'] = [
+    $elements['location_x'] = [
       '#type' => 'hidden',
       '#title' => t('Coordinates X'),
       '#attributes' => [ 'id' => $id_prefix . 'location-x']
     ];
-    $element['location_y'] = [
+    $elements['location_y'] = [
       '#type' => 'hidden',
       '#title' => t('Coordinates Y'),
       '#attributes' => [ 'id' => $id_prefix . 'location-y']
     ];
-    $element['location_taxlot_id'] = [
+    $elements['location_taxlot_id'] = [
       '#type' => 'hidden',
       '#title' => t('Taxlot ID'),
       '#attributes' => [ 'id' => $id_prefix . 'location-taxlot-id']
     ];
-    $element['location_is_unincorporated'] = [
+    $elements['location_is_unincorporated'] = [
       '#type' => 'hidden',
       '#title' => t('Is Unincorporated'),
       '#attributes' => [ 'id' => $id_prefix . 'location-is-unincorporated']
     ];
-    $element['location_address_label'] = [
+    $elements['location_address_label'] = [
       '#type' => 'hidden',
       '#title' => t('Address Label'),
       '#attributes' => [ 'id' => $id_prefix . 'location-address-label']
     ];
-    $element['location_capture_field'] = [
+    $elements['location_capture_field'] = [
       '#type' => 'hidden',
       '#title' => t('Capture Field'),
       '#attributes' => [ 'id' => $id_prefix . 'location-capture-field'],
     ];
-    $element['location_data'] = [
+    $elements['location_data'] = [
       '#type' => 'hidden',
       '#title' => t('Location Data'),
       '#attributes' => [ 'id' => $id_prefix . 'location-data']
     ];
 
-    return $element;
+    return $elements;
   }
 
   /**
