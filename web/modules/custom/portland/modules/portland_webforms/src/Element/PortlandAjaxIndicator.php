@@ -21,7 +21,8 @@ class PortlandAjaxIndicator extends WebformCompositeBase
    */
   public static function getCompositeElements(array $element)
   {
-    $element['ajax_indicator'] = [
+    $elements = [];
+    $elements['ajax_indicator'] = [
       '#type' => 'markup',
       '#title' => 'Ajax Progress Indicator',
       '#title_display' => 'invisible',
@@ -36,8 +37,7 @@ class PortlandAjaxIndicator extends WebformCompositeBase
       </div>
       EOD
     ];
-    // $element['#attached']['library'][] = 'portland_webforms/portland_ajax_indicator';
 
-    return $element;
+    return $elements;
   }
 }
