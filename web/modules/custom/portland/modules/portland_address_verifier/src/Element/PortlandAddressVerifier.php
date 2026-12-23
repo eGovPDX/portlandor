@@ -66,7 +66,7 @@ class PortlandAddressVerifier extends WebformCompositeBase {
       '#wrapper_attributes' => [
         'class' => ['mb-0'],
       ],
-      '#description' => t('Begin typing to see a list of possible address matches in the Portland metro area, then select one. If there is a unit number, enter it separately in the Unit Number field.'),
+      '#description' => t('Begin typing to see a list of possible address matches in the Portland metro area, then select one. If there is a unit number, enter it in the separate field below.'),
       '#description_display' => 'before',
       '#required_error' => 'Please enter an address and verify it.',
     ];
