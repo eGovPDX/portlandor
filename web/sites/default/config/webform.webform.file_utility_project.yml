@@ -1,0 +1,570 @@
+uuid: 20351f8e-dece-487c-be30-e33cf4d5907e
+langcode: en
+status: open
+dependencies:
+  module:
+    - portland_zendesk
+weight: 0
+open: null
+close: null
+uid: 60
+template: false
+archive: false
+id: file_utility_project
+title: 'File utility project'
+description: ''
+categories:
+  - File
+elements: |-
+  page_company_job:
+    '#type': webform_wizard_page
+    '#title': 'Who is proposing the work'
+    file_franchisee:
+      '#type': radios
+      '#title': 'Are you a Franchisee or a ROW Code Licensee?'
+      '#options': yes_no
+      '#required': true
+    file_company:
+      '#type': select
+      '#title': Company
+      '#options':
+        'Portland General Electric Company': 'Portland General Electric Company'
+        'Quest Corporation': 'Quest Corporation'
+        'CenturyLink Communications, LLC': 'CenturyLink Communications, LLC'
+        'Ziply Fiber Northwest, LLC': 'Ziply Fiber Northwest, LLC'
+        'Crown Castle Fiber, LLC': 'Crown Castle Fiber, LLC'
+        'Cellco Partnership d/b/a/ Verizon Wireless': 'Cellco Partnership d/b/a/ Verizon Wireless'
+        'T-Mobile West, LLC': 'T-Mobile West, LLC'
+        'Astound Broadband, LLC': 'Astound Broadband, LLC'
+        'AT&T Enterprises, LLC': 'AT&T Enterprises, LLC'
+        'Ezee Fiber, LLC': 'Ezee Fiber, LLC'
+        'Forged Fiber 37, LLC': 'Forged Fiber 37, LLC'
+        'Lightspeed Networks, Inc': 'Lightspeed Networks, Inc'
+        'MCI Communications Services, LLC': 'MCI Communications Services, LLC'
+        'MCI Metro Access Transmisson Services, LLC': 'MCI Metro Access Transmisson Services, LLC'
+        'Tata Communications America, Inc.': 'Tata Communications America, Inc.'
+        'Teleport Communications America, LLC': 'Teleport Communications America, LLC'
+        'WCI Cable, Inc': 'WCI Cable, Inc'
+        'Zayo Group, LLC': 'Zayo Group, LLC'
+        'Olympic Pipe Line Company, LLC': 'Olympic Pipe Line Company, LLC'
+        'Centrio Energy Portland, LLC': 'Centrio Energy Portland, LLC'
+        Other...: Other...
+      '#required': true
+      '#states':
+        visible:
+          ':input[name="file_franchisee"]':
+            value: 'Yes'
+    file_other_franchisee_or_licensee:
+      '#type': select
+      '#title': 'Other franchisee or licensee'
+      '#options':
+        'City of Portland, Oregon - BES': 'City of Portland, Oregon - BES'
+        'City of Portland, Oregon - WATER': 'City of Portland, Oregon - WATER'
+        'City of Portland, Oregon - BTS': 'City of Portland, Oregon - BTS'
+        'Lewis & Clark College': 'Lewis & Clark College'
+        'Portland State University': 'Portland State University'
+        'University of Oregon': 'University of Oregon'
+      '#states':
+        visible:
+          ':input[name="file_company"]':
+            value: Other...
+      '#required': true
+    alert_not_franchised_utlity:
+      '#type': portland_alert
+      '#states':
+        visible:
+          ':input[name="file_franchisee"]':
+            value: 'No'
+      '#alert_markup': '<h2>Notice</h2><p>If you are not a franchised utility, or Row Code Licensee you may participate as a secondary representative. However, a primary contact from the utility owner is required for utility coordination activities.</p>'
+    file_job_number:
+      '#type': textfield
+      '#title': 'Job number'
+      '#states':
+        visible:
+          ':input[name="file_franchisee"]':
+            '!value': 'No'
+    file_project_type:
+      '#type': checkboxes
+      '#title': 'Project type'
+      '#description': '<p>Select all that apply.</p>'
+      '#description_display': before
+      '#options':
+        'Pavement cuts are anticipated': 'Pavement cuts are anticipated'
+        'Above-grade work': 'Above-grade work'
+        'Below-grade work': 'Below-grade work'
+        'Underground utility work': 'Underground utility work'
+        'Overhead utility work': 'Overhead utility work'
+        'Pavement restoration anticipated': 'Pavement restoration anticipated'
+        'Pole work': 'Pole work'
+        'Pole work including risers': 'Pole work including risers'
+        'Vault work': 'Vault work'
+        'Duct bank work': 'Duct bank work'
+        'Traffic impacts anticipated': 'Traffic impacts anticipated'
+        'Trenchless construction anticipated': 'Trenchless construction anticipated'
+      '#states':
+        visible:
+          ':input[name="file_franchisee"]':
+            '!value': 'No'
+    file_is_no_cut:
+      '#type': webform_computed_twig
+      '#title': 'No cut alert'
+      '#title_display': none
+      '#mode': html
+      '#template': |-
+        {%- set selected = data.file_project_type|default([]) -%}
+
+        {%- set excluded = [
+          'Pavement cuts are anticipated',
+          'Below-grade work',
+          'Underground utility work',
+          'Pavement restoration anticipated',
+          'Pole work including risers',
+          'Vault work',
+          'Duct bank work',
+          'Trenchless construction anticipated'
+        ] -%}
+
+        {%- set result = selected|length > 0 -%}
+
+        {%- for option in excluded -%}
+          {%- if option in selected -%}
+            {%- set result = false -%}
+          {%- endif -%}
+        {%- endfor -%}
+
+        {% if result == 'true' %}
+        <div class="alert alert--info next-steps webform-alert" role="status"><h2>Information</h2><p>You didn't select any work types with pavement cuts. This early notification process is targeting work involving pavement cuts needing coordination. Please double check your project type submittal. If your work requires coordination but does not have any pavement cuts in the scope, please explain below.</p></div>
+        {% endif %}
+      '#whitespace': spaceless
+      '#ajax': true
+    file_project_description:
+      '#type': textarea
+      '#title': 'Project description'
+      '#required': true
+      '#counter_type': character
+      '#counter_minimum': 1
+      '#counter_maximum': 150
+      '#states':
+        visible:
+          ':input[name="file_franchisee"]':
+            '!value': 'No'
+    actions_01:
+      '#type': webform_actions
+      '#title': Submit
+      '#states':
+        visible:
+          ':input[name="file_franchisee"]':
+            '!value': 'No'
+  page_project_details:
+    '#type': webform_wizard_page
+    '#title': 'Project details'
+    file_project_schedule:
+      '#type': webform_section
+      '#title': 'Project schedule'
+      '#title_tag': p
+      '#title_attributes':
+        class:
+          - fs-4
+          - fw-semibold
+      '#attributes':
+        class:
+          - mb-10
+      file_construction_start:
+        '#type': date
+        '#title': 'Planned construction start'
+        '#required': true
+        '#date_date_min': today
+      file_construction_end:
+        '#type': date
+        '#title': 'Planned construction end'
+        '#required': true
+        '#date_date_min': today
+      file_schedule_confidence:
+        '#type': select
+        '#title': 'Schedule confidence'
+        '#options':
+          'Conceptual planning': 'Conceptual planning'
+          30%: 30%
+          60%: 60%
+          90%: 90%
+          Final: Final
+        '#required': true
+    section_project_location:
+      '#type': webform_section
+      '#title': 'Project location'
+      '#description': '<p>If this is a small project or extremely early in the planning process, use the map to select a location. The map only allows dropping a single location pin.</p><p>If the project is more complex, please add a description of the location or upload a file for corridor-scale or multi-block projects.</p>'
+      '#title_tag': p
+      '#title_attributes':
+        class:
+          - fs-4
+          - fw-semibold
+      '#attributes':
+        class:
+          - mb-10
+      file_locaiton_confidence:
+        '#type': select
+        '#title': 'Location confidence'
+        '#options':
+          'Conceptual planning': 'Conceptual planning'
+          30%: 30%
+          60%: 60%
+          90%: 90%
+          Final: Final
+        '#required': true
+      file_project_size:
+        '#type': radios
+        '#title': 'Project size'
+        '#options':
+          SMALL: SMALL
+          LARGE: LARGE
+        '#required': true
+      file_construction_location:
+        '#type': portland_location_picker
+        '#title': 'Where is the construction set to take place?'
+        '#states':
+          visible:
+            ':input[name="file_project_size"]':
+              value: SMALL
+        '#location_search__title': 'Project location'
+        '#place_name__access': false
+        '#location_details__title': 'Location description'
+        '#location_details__description': |-
+          Examples:
+          <ul>
+          <li>Along SW Barbur Blvd between X and Y</li>
+          <li>Multiple blocks within downtown Portland</li>
+          <li>Utility improvements within the Lloyd District</li>
+          <li>Corridor project along N Columbia Boulevard</li>
+          </ul>
+        '#required': true
+      file_spatial_file_upload:
+        '#type': webform_document_file
+        '#title': 'Spatial file upload'
+        '#description': '<ul class="mb-0"><li data-list-item-id="e24b2dd8583627d5d4e616ef6b28e1a32">Submit Shapefiles and CAD files as a single ZIP archive containing all required supporting files.</li><li data-list-item-id="e041e4ae649ccad4270b947a92d1fbb3e">Include coordinate system/projection information (such as a .prj file for Shapefiles).</li><li data-list-item-id="ea97b1ea2e247d6521cd2830c5ec8452c">Maximum upload size: 50 MB.</li><li data-list-item-id="ec5474a609cff35c78ef2447c9c2e9d99">Ensure the spatial data accurately represents the proposed project area.</li></ul>'
+        '#description_display': before
+        '#states':
+          visible:
+            ':input[name="file_project_size"]':
+              value: LARGE
+        '#max_filesize': '50'
+        '#file_extensions': 'zip kmz kml'
+        '#sanitize': true
+        '#required': true
+  page_contact_information:
+    '#type': webform_wizard_page
+    '#title': 'Contact information'
+    contact_name:
+      '#type': textfield
+      '#title': Name
+      '#required': true
+    contact_organization:
+      '#type': textfield
+      '#title': Organization
+    contact_email:
+      '#type': webform_email_confirm
+      '#title': Email
+      '#description': '<p>We will use your email to confirm your submission and respond if necessary.</p>'
+      '#description_display': before
+      '#pattern': '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
+      '#pattern_error': 'Please enter a correctly formatted email address, such as myname@example.com.'
+      '#required': true
+    contact_phone:
+      '#type': textfield
+      '#title': Phone
+      '#description': '<p>Please provide your phone number in case we need additional information.</p>'
+      '#description_display': before
+      '#input_mask': '(999) 999-9999'
+    support_agent_use_only:
+      '#type': portland_support_agent_widget
+      '#title': 'Support agent use only'
+      '#employee_notes_panel__access': false
+      '#escalate_issue__access': false
+    actions:
+      '#type': webform_actions
+      '#title': 'Submit button(s)'
+  zendesk_ticket_id:
+    '#type': hidden
+    '#title': 'Zendesk ticket ID'
+css: ''
+javascript: ''
+settings:
+  ajax: false
+  ajax_scroll_top: form
+  ajax_progress_type: ''
+  ajax_effect: ''
+  ajax_speed: null
+  page: true
+  page_submit_path: ''
+  page_confirm_path: ''
+  page_theme_name: ''
+  form_title: both
+  form_submit_once: false
+  form_open_message: ''
+  form_close_message: ''
+  form_exception_message: ''
+  form_previous_submissions: true
+  form_confidential: false
+  form_confidential_message: ''
+  form_disable_remote_addr: false
+  form_convert_anonymous: false
+  form_prepopulate: false
+  form_prepopulate_source_entity: false
+  form_prepopulate_source_entity_required: false
+  form_prepopulate_source_entity_type: ''
+  form_unsaved: false
+  form_disable_back: false
+  form_submit_back: false
+  form_disable_autocomplete: false
+  form_novalidate: false
+  form_disable_inline_errors: false
+  form_required: false
+  form_autofocus: false
+  form_details_toggle: false
+  form_reset: false
+  form_access_denied: default
+  form_access_denied_title: ''
+  form_access_denied_message: ''
+  form_access_denied_attributes: {  }
+  form_file_limit: ''
+  form_file_limit_message: ''
+  form_attributes: {  }
+  form_method: ''
+  form_action: ''
+  share: false
+  share_node: false
+  share_theme_name: ''
+  share_title: true
+  share_page_body_attributes: {  }
+  submission_label: ''
+  submission_exception_message: ''
+  submission_locked_message: ''
+  submission_log: false
+  submission_excluded_elements: {  }
+  submission_exclude_empty: false
+  submission_exclude_empty_checkbox: false
+  submission_views: {  }
+  submission_views_replace: {  }
+  submission_user_columns: {  }
+  submission_user_duplicate: false
+  submission_access_denied: default
+  submission_access_denied_title: ''
+  submission_access_denied_message: ''
+  submission_access_denied_attributes: {  }
+  previous_submission_message: ''
+  previous_submissions_message: ''
+  autofill: false
+  autofill_message: ''
+  autofill_excluded_elements: {  }
+  wizard_progress_bar: true
+  wizard_progress_pages: false
+  wizard_progress_percentage: false
+  wizard_progress_link: false
+  wizard_progress_states: false
+  wizard_start_label: ''
+  wizard_preview_link: false
+  wizard_confirmation: true
+  wizard_confirmation_label: ''
+  wizard_auto_forward: true
+  wizard_auto_forward_hide_next_button: false
+  wizard_keyboard: true
+  wizard_track: ''
+  wizard_prev_button_label: ''
+  wizard_next_button_label: ''
+  wizard_toggle: false
+  wizard_toggle_show_label: ''
+  wizard_toggle_hide_label: ''
+  wizard_page_type: container
+  wizard_page_title_tag: h2
+  preview: 0
+  preview_label: ''
+  preview_title: ''
+  preview_message: ''
+  preview_attributes: {  }
+  preview_excluded_elements: {  }
+  preview_exclude_empty: true
+  preview_exclude_empty_checkbox: false
+  draft: none
+  draft_multiple: false
+  draft_auto_save: false
+  draft_saved_message: ''
+  draft_loaded_message: ''
+  draft_pending_single_message: ''
+  draft_pending_multiple_message: ''
+  confirmation_type: page
+  confirmation_url: ''
+  confirmation_title: 'Thank you for submitting your Utility Project Notification'
+  confirmation_message: '<p><strong>Utility Project Coordination ID:&nbsp;#[webform_submission:values:zendesk_ticket_id]</strong><br><em><strong>Important: save this number</strong></em></p><p>Your notification has been received and routed to City staff for review and coordination. We will evaluate the information provided and connect you with the appropriate project partners as needed. If additional information is required, a member of our team will contact you. Please allow up to 10 business days for an initial response.</p><p>&nbsp;</p>'
+  confirmation_attributes: {  }
+  confirmation_back: true
+  confirmation_back_label: 'Submit another project'
+  confirmation_back_attributes: {  }
+  confirmation_exclude_query: false
+  confirmation_exclude_token: false
+  confirmation_update: false
+  limit_total: null
+  limit_total_interval: null
+  limit_total_message: ''
+  limit_total_unique: false
+  limit_user: null
+  limit_user_interval: null
+  limit_user_message: ''
+  limit_user_unique: false
+  entity_limit_total: null
+  entity_limit_total_interval: null
+  entity_limit_user: null
+  entity_limit_user_interval: null
+  purge: none
+  purge_days: null
+  results_disabled: false
+  results_disabled_ignore: false
+  results_customize: false
+  token_view: false
+  token_update: false
+  token_delete: false
+  serial_disabled: false
+access:
+  create:
+    roles:
+      - anonymous
+      - authenticated
+    users: {  }
+    permissions: {  }
+  view_any:
+    roles: {  }
+    users: {  }
+    permissions: {  }
+  update_any:
+    roles: {  }
+    users: {  }
+    permissions: {  }
+  delete_any:
+    roles: {  }
+    users: {  }
+    permissions: {  }
+  purge_any:
+    roles: {  }
+    users: {  }
+    permissions: {  }
+  view_own:
+    roles: {  }
+    users: {  }
+    permissions: {  }
+  update_own:
+    roles: {  }
+    users: {  }
+    permissions: {  }
+  delete_own:
+    roles: {  }
+    users: {  }
+    permissions: {  }
+  administer:
+    roles: {  }
+    users: {  }
+    permissions: {  }
+  test:
+    roles: {  }
+    users: {  }
+    permissions: {  }
+  configuration:
+    roles: {  }
+    users: {  }
+    permissions: {  }
+handlers:
+  zendesk_new_request:
+    id: zendesk
+    handler_id: zendesk_new_request
+    label: 'Zendesk new request'
+    notes: ''
+    status: true
+    conditions: {  }
+    weight: -50
+    settings:
+      requester_name: contact_name
+      requester_email: contact_email
+      subject: 'New utility project'
+      comment: '[webform_submission:values:html]'
+      tags: 'drupal webform'
+      priority: normal
+      status: new
+      recipient: ''
+      group_id: '45901609168279'
+      assignee_id: ''
+      type: incident
+      is_child_incident: 0
+      collaborators: ''
+      custom_fields: "6353388345367: 'file_utility_project'\r\n5581480390679: ['[webform_submission:values:file_construction_location:location_lat]', 'report_location:location_lat']\r\n5581490332439: ['[webform_submission:values:file_construction_location:location_lon]', 'report_location:location_lon']\r\n13407901552407: ['[webform_submission:values:file_construction_location:location_x]', 'report_location:location_x']\r\n13407918835095: ['[webform_submission:values:file_construction_location:location_y]', 'report_location:location_y']\r\n1500012743961: ['[webform_submission:values:file_construction_location:location_address]', 'report_location:location_address']\r\n1500013095781: '[webform_submission:uuid]'\r\n36578609768343: '[current-user:display-name] <[current-user:mail]>'"
+      ticket_id_field: zendesk_ticket_id
+      parent_ticket_id_field: ''
+      ticket_fork_field: ''
+      ticket_form_id: '45901715076759'
+      excluded_elements: {  }
+  test_zendesk_new_request:
+    id: zendesk
+    handler_id: test_zendesk_new_request
+    label: 'TEST: Zendesk new request'
+    notes: ''
+    status: true
+    conditions:
+      enabled:
+        ':input[name="support_agent_use_only[test_submission]"]':
+          checked: true
+    weight: -48
+    settings:
+      requester_name: contact_name
+      requester_email: contact_email
+      subject: 'New utility project'
+      comment: '[webform_submission:values:html]'
+      tags: 'drupal webform'
+      priority: normal
+      status: new
+      recipient: ''
+      group_id: '4549352062487'
+      assignee_id: ''
+      type: incident
+      is_child_incident: 0
+      collaborators: ''
+      custom_fields: "6353388345367: 'file_utility_project'\r\n5581480390679: ['[webform_submission:values:file_construction_location:location_lat]', 'report_location:location_lat']\r\n5581490332439: ['[webform_submission:values:file_construction_location:location_lon]', 'report_location:location_lon']\r\n13407901552407: ['[webform_submission:values:file_construction_location:location_x]', 'report_location:location_x']\r\n13407918835095: ['[webform_submission:values:file_construction_location:location_y]', 'report_location:location_y']\r\n1500012743961: ['[webform_submission:values:file_construction_location:location_address]', 'report_location:location_address']\r\n1500013095781: '[webform_submission:uuid]'\r\n36578609768343: '[current-user:display-name] <[current-user:mail]>'"
+      ticket_id_field: zendesk_ticket_id
+      parent_ticket_id_field: ''
+      ticket_fork_field: ''
+      ticket_form_id: '45901715076759'
+      excluded_elements: {  }
+  email:
+    id: email
+    handler_id: email
+    label: 'Email confirmation'
+    notes: ''
+    status: true
+    conditions: {  }
+    weight: -49
+    settings:
+      states:
+        - completed
+      to_mail: '[webform_submission:values:contact_email:raw]'
+      to_options: {  }
+      bcc_mail: ''
+      bcc_options: {  }
+      cc_mail: ''
+      cc_options: {  }
+      from_mail: _default
+      from_options: {  }
+      from_name: _default
+      reply_to: ''
+      return_path: ''
+      sender_mail: ''
+      sender_name: ''
+      subject: 'Utility Project Notification Received - Coordination ID #[webform_submission:values:zendesk_ticket_id]'
+      body: '<p>Thank you for submitting your notification to the Utility Project Coordination team with Utility Management &amp; Compliance.</p><p><strong>Utility Project Coordination ID:&nbsp;#[webform_submission:values:zendesk_ticket_id]</strong><br><em><strong>Important: save this number</strong></em></p><p>Please retain this Coordination ID and keep it associated with your project throughout planning, design, and construction. The Coordination ID serves as the City''s tracking number for utility coordination activities and will be used to connect your project to any future Street Opening Permit applications. You may be asked to provide this number during permit review and coordination discussions. Thank you for supporting effective coordination in Portland.&nbsp;<br><br>Utility Coordination Team&nbsp;<br><a href="https://bookings.cloud.microsoft/book/UtilityProjectCoordinationTeam@portlandoregon.gov/?ismsaljsauthenabled"><em>Request a meeting</em></a></p><p><a href="tel:+1-503-347-0230">503-347-0230</a>&nbsp;<br>Utility Management &amp; Compliance&nbsp;<br>City of Portland Bureau of Transportation&nbsp;</p>'
+      excluded_elements: {  }
+      ignore_access: false
+      exclude_empty: true
+      exclude_empty_checkbox: false
+      exclude_attachments: false
+      html: true
+      attachments: false
+      twig: false
+      theme_name: ''
+      langcode: ''
+      parameters: {  }
+      debug: false
+variants: {  }
