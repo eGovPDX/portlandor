@@ -723,7 +723,7 @@ $settings['update_free_access'] = FALSE;
  *
  * @see https://www.drupal.org/node/3537128
  */
- $settings['enable_html5_validation'] = TRUE;
+$settings['enable_html5_validation'] = TRUE;
 
 /**
  * Load services definition file.
@@ -914,7 +914,7 @@ $settings['migrate_node_migrate_type_classic'] = FALSE;
 $pantheon_services_file = __DIR__ . '/services.pantheon.preproduction.yml';
 if (
   isset($_ENV['PANTHEON_ENVIRONMENT']) &&
-  ( ($_ENV['PANTHEON_ENVIRONMENT'] == 'live') || ($_ENV['PANTHEON_ENVIRONMENT'] == 'test') )
+  (($_ENV['PANTHEON_ENVIRONMENT'] == 'live') || ($_ENV['PANTHEON_ENVIRONMENT'] == 'test'))
 ) {
   $pantheon_services_file = __DIR__ . '/services.pantheon.production.yml';
 }
@@ -937,8 +937,7 @@ if (file_exists($local_settings)) {
 if (isset($_ENV['PANTHEON_ENVIRONMENT'])) {
   // Pantheon environments are 'live', 'test', 'dev', and '[multidev name]'
   $env = $_ENV['PANTHEON_ENVIRONMENT'];
-}
-else {
+} else {
   // Default to lando if no Pantheon Environment is set.
   $env = 'lando';
   $_ENV['PANTHEON_ENVIRONMENT'] = 'lando';
@@ -952,35 +951,30 @@ if (isset($_ENV['PANTHEON_ENVIRONMENT']) && php_sapi_name() != 'cli') {
     $config['environment_indicator.indicator']['bg_color'] = '#dc3545';
     $config['environment_indicator.indicator']['fg_color'] = '#ffffff';
     $config['environment_indicator.indicator']['name'] = 'Production';
-  }
-  elseif ($_ENV['PANTHEON_ENVIRONMENT'] === 'test') {
+  } elseif ($_ENV['PANTHEON_ENVIRONMENT'] === 'test') {
     /** Replace www.example.com with your registered domain name */
     $primary_domain = 'test.portland.gov';
     $config['environment_indicator.indicator']['bg_color'] = '#ffb81c';
     $config['environment_indicator.indicator']['fg_color'] = '#ffffff';
     $config['environment_indicator.indicator']['name'] = 'Test';
-  }
-  elseif ($_ENV['PANTHEON_ENVIRONMENT'] === 'lando') {
+  } elseif ($_ENV['PANTHEON_ENVIRONMENT'] === 'lando') {
     /** Replace www.example.com with your registered domain name */
     $primary_domain = 'portlandor.lndo.site';
     $config['environment_indicator.indicator']['bg_color'] = '#046a38';
     $config['environment_indicator.indicator']['fg_color'] = '#ffffff';
     $config['environment_indicator.indicator']['name'] = 'Local';
-  }
-  elseif ($_ENV['PANTHEON_ENVIRONMENT'] === 'dev') {
+  } elseif ($_ENV['PANTHEON_ENVIRONMENT'] === 'dev') {
     /** Replace www.example.com with your registered domain name */
     $primary_domain = 'dev-portlandor.pantheonsite.io';
     $config['environment_indicator.indicator']['bg_color'] = '#3455eb';
     $config['environment_indicator.indicator']['fg_color'] = '#ffffff';
     $config['environment_indicator.indicator']['name'] = 'Dev';
-  }
-  elseif ($_ENV['PANTHEON_ENVIRONMENT'] === 'sandbox') {
+  } elseif ($_ENV['PANTHEON_ENVIRONMENT'] === 'sandbox') {
     $primary_domain = 'sandbox.portland.gov';
     $config['environment_indicator.indicator']['bg_color'] = '#3455eb';
     $config['environment_indicator.indicator']['fg_color'] = '#ffffff';
     $config['environment_indicator.indicator']['name'] = 'Sandbox';
-  }
-  else {
+  } else {
     // Redirect to HTTPS on every Pantheon environment.
     $primary_domain = $_SERVER['HTTP_HOST'];
     $config['environment_indicator.indicator']['bg_color'] = '#3455eb';
@@ -988,10 +982,12 @@ if (isset($_ENV['PANTHEON_ENVIRONMENT']) && php_sapi_name() != 'cli') {
     $config['environment_indicator.indicator']['name'] = 'Multidev';
   }
 
-  if ($_ENV['PANTHEON_ENVIRONMENT'] !== 'lando' &&
-      ($_SERVER['HTTP_HOST'] != $primary_domain
-        || !isset($_SERVER['HTTP_USER_AGENT_HTTPS'])
-        || $_SERVER['HTTP_USER_AGENT_HTTPS'] != 'ON' ) ) {
+  if (
+    $_ENV['PANTHEON_ENVIRONMENT'] !== 'lando' &&
+    ($_SERVER['HTTP_HOST'] != $primary_domain
+      || !isset($_SERVER['HTTP_USER_AGENT_HTTPS'])
+      || $_SERVER['HTTP_USER_AGENT_HTTPS'] != 'ON')
+  ) {
 
     # Name transaction "redirect" in New Relic for improved reporting (optional)
     if (extension_loaded('newrelic')) {
@@ -999,17 +995,17 @@ if (isset($_ENV['PANTHEON_ENVIRONMENT']) && php_sapi_name() != 'cli') {
     }
 
     header('HTTP/1.0 301 Moved Permanently');
-    header('Location: https://'. $primary_domain . $_SERVER['REQUEST_URI']);
+    header('Location: https://' . $primary_domain . $_SERVER['REQUEST_URI']);
     exit();
   }
   // Append $primary_domain to Drupal 8 Trusted Host settings array
   if (is_array($settings)) {
-    $settings['trusted_host_patterns'][] = '^'. preg_quote($primary_domain) .'$';
+    $settings['trusted_host_patterns'][] = '^' . preg_quote($primary_domain) . '$';
   }
 }
 
 // Override the SP Entity ID value for each environment
-if(empty($primary_domain)) {
+if (empty($primary_domain)) {
   $primary_domain = "portlandor.lndo.site";
 }
 $config['samlauth.authentication']['sp_entity_id'] = $primary_domain;
@@ -1050,89 +1046,91 @@ $config['file.settings']['make_unused_managed_files_temporary'] = TRUE;
 
 
 // Configure Redis (code borrowed from https://docs.pantheon.io/object-cache/drupal)
-if (isset($_ENV['PANTHEON_ENVIRONMENT']) && $_ENV['PANTHEON_ENVIRONMENT'] !== 'lando'
-    && !\Drupal\Core\Installer\InstallerKernel::installationAttempted() && extension_loaded('redis')) {
+if (
+  isset($_ENV['PANTHEON_ENVIRONMENT']) && $_ENV['PANTHEON_ENVIRONMENT'] !== 'lando'
+  && !\Drupal\Core\Installer\InstallerKernel::installationAttempted() && extension_loaded('redis')
+) {
 
- // Set Redis as the default backend for any cache bin not otherwise specified.
- $settings['cache']['default'] = 'cache.backend.redis';
+  // Set Redis as the default backend for any cache bin not otherwise specified.
+  $settings['cache']['default'] = 'cache.backend.redis';
 
- //phpredis is built into the Pantheon application container.
- $settings['redis.connection']['interface'] = 'PhpRedis';
+  //phpredis is built into the Pantheon application container.
+  $settings['redis.connection']['interface'] = 'PhpRedis';
 
- // These are dynamic variables handled by Pantheon.
- $settings['redis.connection']['host'] = $_ENV['CACHE_HOST'];
- $settings['redis.connection']['port'] = $_ENV['CACHE_PORT'];
- $settings['redis.connection']['password'] = $_ENV['CACHE_PASSWORD'];
+  // These are dynamic variables handled by Pantheon.
+  $settings['redis.connection']['host'] = $_ENV['CACHE_HOST'];
+  $settings['redis.connection']['port'] = $_ENV['CACHE_PORT'];
+  $settings['redis.connection']['password'] = $_ENV['CACHE_PASSWORD'];
 
- $settings['redis_compress_length'] = 100;
- $settings['redis_compress_level'] = 1;
+  $settings['redis_compress_length'] = 100;
+  $settings['redis_compress_level'] = 1;
 
- $settings['cache_prefix']['default'] = 'pantheon-redis';
+  $settings['cache_prefix']['default'] = 'pantheon-redis';
 
- $settings['cache']['bins']['form'] = 'cache.backend.database'; // Use the database for forms
+  $settings['cache']['bins']['form'] = 'cache.backend.database'; // Use the database for forms
 
- // Apply changes to the container configuration to make better use of Redis.
- // This includes using Redis for the lock and flood control systems, as well
- // as the cache tag checksum. Alternatively, copy the contents of that file
- // to your project-specific services.yml file, modify as appropriate, and
- // remove this line.
- $settings['container_yamls'][] = 'modules/contrib/redis/example.services.yml';
+  // Apply changes to the container configuration to make better use of Redis.
+  // This includes using Redis for the lock and flood control systems, as well
+  // as the cache tag checksum. Alternatively, copy the contents of that file
+  // to your project-specific services.yml file, modify as appropriate, and
+  // remove this line.
+  $settings['container_yamls'][] = 'modules/contrib/redis/example.services.yml';
 
- // Allow the services to work before the Redis module itself is enabled.
- $settings['container_yamls'][] = 'modules/contrib/redis/redis.services.yml';
+  // Allow the services to work before the Redis module itself is enabled.
+  $settings['container_yamls'][] = 'modules/contrib/redis/redis.services.yml';
 
- // Manually add the classloader path, this is required for the container
- // cache bin definition below.
- $class_loader->addPsr4('Drupal\\redis\\', 'modules/contrib/redis/src');
+  // Manually add the classloader path, this is required for the container
+  // cache bin definition below.
+  $class_loader->addPsr4('Drupal\\redis\\', 'modules/contrib/redis/src');
 
- /**
- * Default TTL for Redis is 1 year.
- *
- * Change cache expiration (TTL) for data,default bin - 12 hours.
- * Change cache expiration (TTL) for entity bin - 48 hours.
- *
- * @see \Drupal\redis\Cache\CacheBase::LIFETIME_PERM_DEFAULT
- */
+  /**
+   * Default TTL for Redis is 1 year.
+   *
+   * Change cache expiration (TTL) for data,default bin - 12 hours.
+   * Change cache expiration (TTL) for entity bin - 48 hours.
+   *
+   * @see \Drupal\redis\Cache\CacheBase::LIFETIME_PERM_DEFAULT
+   */
 
- $settings['redis.settings']['perm_ttl'] = 2630000; // 30 days
- $settings['redis.settings']['perm_ttl_config'] = 43200;
- $settings['redis.settings']['perm_ttl_data'] = 43200;
- $settings['redis.settings']['perm_ttl_default'] = 43200;
- $settings['redis.settings']['perm_ttl_entity'] = 172800;
+  $settings['redis.settings']['perm_ttl'] = 2630000; // 30 days
+  $settings['redis.settings']['perm_ttl_config'] = 43200;
+  $settings['redis.settings']['perm_ttl_data'] = 43200;
+  $settings['redis.settings']['perm_ttl_default'] = 43200;
+  $settings['redis.settings']['perm_ttl_entity'] = 172800;
 
- // Use redis for container cache.
- // The container cache is used to load the container definition itself, and
- // thus any configuration stored in the container itself is not available
- // yet. These lines force the container cache to use Redis rather than the
- // default SQL cache.
- $settings['bootstrap_container_definition'] = [
-   'parameters' => [],
-   'services' => [
-     'redis.factory' => [
-       'class' => 'Drupal\redis\ClientFactory',
-     ],
-     'cache.backend.redis' => [
-       'class' => 'Drupal\redis\Cache\CacheBackendFactory',
-       'arguments' => [
-         '@redis.factory',
-         '@cache_tags_provider.container',
-         '@serialization.phpserialize',
-       ],
-     ],
-     'cache.container' => [
-       'class' => '\Drupal\redis\Cache\PhpRedis',
-       'factory' => ['@cache.backend.redis', 'get'],
-       'arguments' => ['container'],
-     ],
-     'cache_tags_provider.container' => [
-       'class' => 'Drupal\redis\Cache\RedisCacheTagsChecksum',
-       'arguments' => ['@redis.factory'],
-     ],
-     'serialization.phpserialize' => [
-       'class' => 'Drupal\Component\Serialization\PhpSerialize',
-     ],
-   ],
- ];
+  // Use redis for container cache.
+  // The container cache is used to load the container definition itself, and
+  // thus any configuration stored in the container itself is not available
+  // yet. These lines force the container cache to use Redis rather than the
+  // default SQL cache.
+  $settings['bootstrap_container_definition'] = [
+    'parameters' => [],
+    'services' => [
+      'redis.factory' => [
+        'class' => 'Drupal\redis\ClientFactory',
+      ],
+      'cache.backend.redis' => [
+        'class' => 'Drupal\redis\Cache\CacheBackendFactory',
+        'arguments' => [
+          '@redis.factory',
+          '@cache_tags_provider.container',
+          '@serialization.phpserialize',
+        ],
+      ],
+      'cache.container' => [
+        'class' => '\Drupal\redis\Cache\PhpRedis',
+        'factory' => ['@cache.backend.redis', 'get'],
+        'arguments' => ['container'],
+      ],
+      'cache_tags_provider.container' => [
+        'class' => 'Drupal\redis\Cache\RedisCacheTagsChecksum',
+        'arguments' => ['@redis.factory'],
+      ],
+      'serialization.phpserialize' => [
+        'class' => 'Drupal\Component\Serialization\PhpSerialize',
+      ],
+    ],
+  ];
 }
 
 // Automatically generated include for settings managed by ddev.
