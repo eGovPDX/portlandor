@@ -114,26 +114,69 @@ elements: |-
       '#type': container
       '#title': Complainant
       '#title_display': invisible
+      report_log_type:
+        '#type': checkboxes
+        '#title': 'What are you logging?'
+        '#options':
+          'Communications with the complainant or witness(es)': 'Communications with the complainant or witness(es)'
+          'Attempted contact with the complainant or witness(es)': 'Attempted contact with the complainant or witness(es)'
+          'A resolution to the issue': 'A resolution to the issue'
+        '#required': true
       resolution_was_the_complainant_contacted:
         '#type': radios
-        '#title': 'Was the complainant contacted?'
+        '#title': 'Did you speak with the complainant?'
         '#options':
           'Yes': 'Yes'
           'No': 'No'
           'Unable to contact': 'Unable to contact'
+        '#states':
+          visible:
+            - ':input[name="report_log_type[Communications with the complainant or witness(es)]"]':
+                checked: true
+            - or
+            - ':input[name="report_log_type[Attempted contact with the complainant or witness(es)]"]':
+                checked: true
       resolution_conversation_summary:
         '#type': textarea
         '#title': 'Summary of conversation with complainant'
-        '#description': '<p>Leave blank if no contact</p>'
+        '#description': '<p>If no contact, explain reason (ex. left VM, no answer, phone disconnected)</p>'
         '#description_display': before
+        '#states':
+          visible:
+            - ':input[name="report_log_type[Communications with the complainant or witness(es)]"]':
+                checked: true
+            - or
+            - ':input[name="report_log_type[Attempted contact with the complainant or witness(es)]"]':
+                checked: true
+    report_witness1_name:
+      '#type': hidden
+      '#title': 'Hidden - First witness name from URL'
+      '#prepopulate': true
     fieldset_first_witness:
       '#type': container
       '#title': 'First witness'
       '#open': 0
       '#states':
         visible:
-          ':input[name="report_has_witnesses"]':
-            value: 'Yes'
+          - ':input[name="report_witness1_name"]':
+              '!value': ''
+            ':input[name="report_log_type[Communications with the complainant or witness(es)]"]':
+              checked: true
+          - or
+          - ':input[name="report_witness1_name"]':
+              '!value': ''
+            ':input[name="report_log_type[Attempted contact with the complainant or witness(es)]"]':
+              checked: true
+          - or
+          - ':input[name="resolution_first_witness_name"]':
+              '!value': ''
+            ':input[name="report_log_type[Communications with the complainant or witness(es)]"]':
+              checked: true
+          - or
+          - ':input[name="resolution_first_witness_name"]':
+              '!value': ''
+            ':input[name="report_log_type[Attempted contact with the complainant or witness(es)]"]':
+              checked: true
       '#attributes':
         class:
           - border
@@ -145,9 +188,10 @@ elements: |-
         '#title': 'First witness name'
         '#description_display': before
         '#prepopulate': true
+        '#default_value': '[webform_submission:values:report_witness1_name]'
       resolution_first_witness_contacted:
         '#type': radios
-        '#title': 'Was this witness contacted?'
+        '#title': 'Did you speak with this witness?'
         '#options':
           'Yes': 'Yes'
           'No': 'No'
@@ -155,19 +199,41 @@ elements: |-
       resolution_first_witness_conversation_summary:
         '#type': textarea
         '#title': 'Summary of conversation with witness'
+        '#description': '<p>If no contact, explain reason (ex. left VM, no answer, phone disconnected)</p>'
         '#description_display': before
         '#states':
           visible:
             ':input[name="resolution_first_witness_contacted"]':
-              value: 'Yes'
+              filled: true
+    report_witness2_name:
+      '#type': hidden
+      '#title': 'Hidden - Second witness name from URL'
+      '#prepopulate': true
     fieldset_second_witness:
       '#type': container
       '#title': 'Second witness'
       '#open': 0
       '#states':
         visible:
-          ':input[name="report_has_witnesses"]':
-            value: 'Yes'
+          - ':input[name="report_witness2_name"]':
+              '!value': ''
+            ':input[name="report_log_type[Communications with the complainant or witness(es)]"]':
+              checked: true
+          - or
+          - ':input[name="report_witness2_name"]':
+              '!value': ''
+            ':input[name="report_log_type[Attempted contact with the complainant or witness(es)]"]':
+              checked: true
+          - or
+          - ':input[name="resolution_second_witness_name"]':
+              '!value': ''
+            ':input[name="report_log_type[Communications with the complainant or witness(es)]"]':
+              checked: true
+          - or
+          - ':input[name="resolution_second_witness_name"]':
+              '!value': ''
+            ':input[name="report_log_type[Attempted contact with the complainant or witness(es)]"]':
+              checked: true
       '#attributes':
         class:
           - border
@@ -179,6 +245,7 @@ elements: |-
         '#title': 'Second witness name'
         '#description_display': before
         '#prepopulate': true
+        '#default_value': '[webform_submission:values:report_witness2_name]'
       resolution_second_witness_contacted:
         '#type': radios
         '#title': 'Was this witness contacted?'
@@ -197,9 +264,20 @@ elements: |-
     resolution_resolution_summary:
       '#type': textarea
       '#title': 'Summary of resolution actions taken or explanation of circumstances'
+      '#states':
+        visible:
+          ':input[name="report_log_type[A resolution to the issue]"]':
+            checked: true
     resolution_resolution_date:
       '#type': date
       '#title': 'Date resolved/completed'
+      '#states':
+        visible:
+          ':input[name="report_log_type[A resolution to the issue]"]':
+            checked: true
+    report_employee_initials:
+      '#type': textfield
+      '#title': 'Employees initials'
     report_ticket_id:
       '#type': hidden
       '#title': 'Report Ticket Id'
