@@ -1,0 +1,102 @@
+diff --git a/src/Hook/FormHooks.php b/src/Hook/FormHooks.php
+index ca2bce63e2f934157793b9b285b51b7b5681f288..59cfd17febc29a464b1021982d0eeea72a313994 100644
+--- a/src/Hook/FormHooks.php
++++ b/src/Hook/FormHooks.php
+@@ -4,6 +4,7 @@ declare(strict_types=1);
+ 
+ namespace Drupal\group\Hook;
+ 
++use Drupal\Core\DependencyInjection\DependencySerializationTrait;
+ use Drupal\Core\Entity\EntityFormInterface;
+ use Drupal\Core\Form\FormStateInterface;
+ use Drupal\Core\Hook\Attribute\Hook;
+@@ -20,6 +21,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
+ final class FormHooks {
+ 
+   use StringTranslationTrait;
++  use DependencySerializationTrait;
+ 
+   public function __construct(
+     protected PrivateTempStoreFactory $privateTempStoreFactory,
+diff --git a/src/Hook/UserHooks.php b/src/Hook/UserHooks.php
+index 5612d138371cc5d4a2c7b7f25f36e3c40abe3d29..0d708f1148d4f1ea2ee933c52de09b5881715ce5 100644
+--- a/src/Hook/UserHooks.php
++++ b/src/Hook/UserHooks.php
+@@ -4,6 +4,7 @@ declare(strict_types=1);
+ 
+ namespace Drupal\group\Hook;
+ 
++use Drupal\Core\DependencyInjection\DependencySerializationTrait;
+ use Drupal\Core\Entity\EntityInterface;
+ use Drupal\Core\Entity\EntityTypeManagerInterface;
+ use Drupal\Core\Hook\Attribute\Hook;
+@@ -19,6 +20,7 @@ use Drupal\user\UserInterface;
+  */
+ final class UserHooks {
+ 
++  use DependencySerializationTrait;
+   use StringTranslationTrait;
+ 
+   public function __construct(
+diff --git a/tests/src/Kernel/UserCancelReassignTest.php b/tests/src/Kernel/UserCancelReassignTest.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..34c508147949464f90b04589c3a3953cc97b18e1
+--- /dev/null
++++ b/tests/src/Kernel/UserCancelReassignTest.php
+@@ -0,0 +1,56 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\Tests\group\Kernel;
++
++use Drupal\group\Hook\UserHooks;
++use Drupal\user\Entity\User;
++
++/**
++ * Tests reassigning groups to the super user when a user is cancelled.
++ *
++ * @group group
++ */
++class UserCancelReassignTest extends GroupKernelTestBase {
++
++  /**
++   * Tests that the reassign batch operation survives serialization.
++   */
++  public function testReassignBatchOperation(): void {
++    require_once $this->root . '/core/includes/form.inc';
++
++    $account = User::load($this->getCurrentUser()->id());
++    $group_type = $this->createGroupType();
++    $group_ids = [];
++    for ($i = 0; $i < 11; $i++) {
++      $group_ids[] = $this->createGroup(['type' => $group_type->id()])->id();
++    }
++
++    $this->container->get(UserHooks::class)->userCancel([], $account, 'user_cancel_reassign');
++
++    // The batch API stores its operations in serialized form between requests.
++    $batch = &batch_get();
++    [$callback, $arguments] = unserialize(serialize($batch['sets'][0]['operations'][0]), ['allowed_classes' => [UserHooks::class]]);
++
++    $entity_type_manager = (new \ReflectionProperty(UserHooks::class, 'entityTypeManager'))->getValue($callback[0]);
++    $this->assertSame($this->entityTypeManager, $entity_type_manager);
++
++    $context = ['sandbox' => [], 'finished' => 1];
++    $passes = 0;
++    do {
++      $this->assertLessThan(2, $passes++, 'The batch operation finishes within two passes.');
++      $context['finished'] = 1;
++      call_user_func_array($callback, array_merge($arguments, [&$context]));
++    } while ($context['finished'] < 1);
++
++    $storage = $this->entityTypeManager->getStorage('group');
++    $storage->resetCache();
++    $groups = $storage->loadMultiple($group_ids);
++    $this->assertCount(11, $groups);
++    foreach ($groups as $group) {
++      $this->assertEquals(1, $group->getOwnerId());
++    }
++  }
++
++}
